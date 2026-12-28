@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Экспресс: Мефодий & Мариша ❤️</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body {
+    background: #0d0b14;
+    color: #f3e8ff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    overflow-x: hidden;
+  }
+  .app {
+    width: 100%;
+    max-width: 760px;
+    background: #171324;
+    border: 1px solid #2e2547;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+    background: linear-gradient(90deg, #1f1933, #291c3a);
+    border-bottom: 1px solid #32264f;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .ticket {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #2b2142;
+    padding: 6px 14px;
+    border-radius: 12px;
+    border: 1px dashed #ff7eb3;
+    font-size: 13px;
+  }
+  .ticket b { color: #ff85b3; }
+  .controls-top { display: flex; gap: 8px; flex-wrap: wrap; }
+  button, .upload-btn {
+    background: #2c2345;
+    color: #fff;
+    border: 1px solid #44356b;
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  button:hover, .upload-btn:hover { background: #3c2f5e; border-color: #ff7eb3; }
+  button.active { background: #ff4d8d; border-color: #ff85b3; color: #fff; }
+  input[type="file"] { display: none; }
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background: #090812;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .quote-bubble {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(25, 19, 41, 0.88);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 133, 179, 0.5);
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-size: 14px;
+    color: #ffd6e7;
+    text-align: center;
+    pointer-events: none;
+    transition: opacity 0.3s, transform 0.3s;
+    max-width: 90%;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  .panel {
+    padding: 18px 22px 22px;
+    background: #171324;
+  }
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .slider-label { font-size: 13px; color: #c4b5fd; white-space: nowrap; }
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #3b2d63, #ff4d8d);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid #ff4d8d;
+    box-shadow: 0 0 14px rgba(255, 77, 141, 0.8);
+    cursor: grab;
+  }
+  .bottom-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .meter {
+    font-size: 13px;
+    color: #ff85b3;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div class="ticket">
+      🎫 Вагон №7 • <b>Мефодий</b> + <b>Мариша</b>
+    </div>
+    <div class="controls-top">
+      <button id="timeBtn">🌇 Закат</button>
+      <button id="lampBtn" class="active">💡 Лампа</button>
+      <button id="soundBtn">🚂 Стук колёс: ВЫКЛ</button>
+    </div>
+  </div>
+
+  <div class="canvas-wrap">
+    <canvas id="scene" width="800" height="500"></canvas>
+    <div class="quote-bubble" id="quote">Потяни ползунок, чтобы сесть поближе к Марише ✨</div>
+  </div>
+
+  <div class="panel">
+    <div class="slider-row">
+      <span class="slider-label">Подальше</span>
+      <input type="range" id="closeness" min="0" max="100" value="15">
+      <span class="slider-label">Вплотную ❤️</span>
+    </div>
+    <div class="bottom-actions">
+      <div class="meter" id="meterText">Уровень уюта: 15%</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <label class="upload-btn">📸 Фото Мефодия<input type="file" id="photoM" accept="image/*"></label>
+        <label class="upload-btn">📸 Фото Мариши<input type="file" id="photoF" accept="image/*"></label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('scene');
+const ctx = canvas.getContext('2d');
+const slider = document.getElementById('closeness');
+const quoteEl = document.getElementById('quote');
+const meterText = document.getElementById('meterText');
+const timeBtn = document.getElementById('timeBtn');
+const lampBtn = document.getElementById('lampBtn');
+const soundBtn = document.getElementById('soundBtn');
+
+let closeness = 0.15;
+let timeMode = 0;
+let lampOn = true;
+let soundOn = false;
+let audioCtx = null;
+let wheelTimer = null;
+
+let imgM = null;
+let imgF = null;
+
+const times = [
+  { name: '🌇 Закат', skyTop: '#1e1b4b', skyMid: '#9d174d', skyBot: '#f97316', hill1: '#31102f', hill2: '#1a091d', stars: 0.2 },
+  { name: '🌌 Ночь', skyTop: '#030712', skyMid: '#0f172a', skyBot: '#1e1b4b', hill1: '#090d16', hill2: '#04060b', stars: 1.0 },
+  { name: '🌅 Рассвет', skyTop: '#1e3a8a', skyMid: '#db2777', skyBot: '#fde047', hill1: '#3b1d4a', hill2: '#1f1029', stars: 0.1 }
+];
+
+const phrases = [
+  { min: 0, text: 'Едем вдвоём под стук колёс... Потяни ползунок поближе ✨' },
+  { min: 20, text: 'Мефодий: «Мариш, смотри, какой вид за окном!» 🌄' },
+  { min: 45, text: 'Мариша улыбается и подвигается ближе ☕' },
+  { min: 70, text: 'Тепло, уютно и весь мир подождёт ❤️' },
+  { min: 90, text: 'Идеальная поездка: Мефодий + Мариша навсегда в одном купе 💕' }
+];
+
+const stars = Array.from({ length: 45 }, () => ({
+  x: Math.random() * 520 + 140,
+  y: Math.random() * 190 + 40,
+  r: Math.random() * 1.6 + 0.5,
+  phase: Math.random() * Math.PI * 2
+}));
+
+const trees = Array.from({ length: 14 }, (_, i) => ({
+  x: i * 65,
+  h: 45 + Math.random() * 45,
+  layer: i % 2
+}));
+
+const poles =;
+const hearts = [];
+
+function spawnHeart(x, y) {
+  hearts.push({
+    x: x + (Math.random() - 0.5) * 70,
+    y: y - 20,
+    vx: (Math.random() - 0.5) * 0.8,
+    vy: -1 - Math.random() * 1.4,
+    size: 10 + Math.random() * 10,
+    alpha: 1,
+    rot: (Math.random() - 0.5) * 0.4
+  });
+}
+
+function loadPhoto(input, setter) {
+  input.addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const im = new Image();
+      im.onload = () => setter(im);
+      im.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+loadPhoto(document.getElementById('photoM'), im => imgM = im);
+loadPhoto(document.getElementById('photoF'), im => imgF = im);
+
+slider.addEventListener('input', () => {
+  closeness = slider.value / 100;
+  meterText.textContent = `Уровень уюта: ${slider.value}%`;
+  const current = [...phrases].reverse().find(p => slider.value >= p.min);
+  if (current) quoteEl.textContent = current.text;
+  if (Math.random() < 0.35 + closeness * 0.5) {
+    spawnHeart(400, 250);
+  }
+});
+
+timeBtn.addEventListener('click', () => {
+  timeMode = (timeMode + 1) % times.length;
+  timeBtn.textContent = times[timeMode].name;
+});
+
+lampBtn.addEventListener('click', () => {
+  lampOn = !lampOn;
+  lampBtn.classList.toggle('active', lampOn);
+});
+
+function playClack() {
+  if (!soundOn || !audioCtx) return;
+  const now = audioCtx.currentTime;
+  [0, 0.14].forEach(offset => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(95, now + offset);
+    osc.frequency.exponentialRampToValueAtTime(34, now + offset + 0.09);
+
+    gain.gain.setValueAtTime(0.001, now + offset);
+    gain.gain.linearRampToValueAtTime(0.16, now + offset + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.11);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now + offset);
+    osc.stop(now + offset + 0.12);
+  });
+}
+
+soundBtn.addEventListener('click', () => {
+  soundOn = !soundOn;
+  if (soundOn) {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    soundBtn.textContent = '🚂 Стук колёс: ВКЛ';
+    soundBtn.classList.add('active');
+    playClack();
+    wheelTimer = setInterval(playClack, 1350);
+  } else {
+    soundBtn.textContent = '🚂 Стук колёс: ВЫКЛ';
+    soundBtn.classList.remove('active');
+    clearInterval(wheelTimer);
+  }
+});
+
+function drawHeart(x, y, size, alpha, rot) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = '#ff4d8d';
+  ctx.beginPath();
+  ctx.moveTo(0, size * 0.3);
+  ctx.bezierCurveTo(-size * 0.5, -size * 0.3, -size, size * 0.1, 0, size);
+  ctx.bezierCurveTo(size, size * 0.1, size * 0.5, -size * 0.3, 0, size * 0.3);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawPixelGlasses(x, y, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(x - 26, y - 5, 22, 10);
+  ctx.fillRect(x + 4, y - 5, 22, 10);
+  ctx.fillRect(x - 4, y - 3, 8, 4);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(x - 21, y - 3, 4, 4);
+  ctx.fillRect(x - 15, y + 1, 4, 4);
+  ctx.fillRect(x + 9, y - 3, 4, 4);
+  ctx.fillRect(x + 15, y + 1, 4, 4);
+}
+
+function drawCharacter(x, y, tilt, isBoy) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(tilt);
+
+  ctx.fillStyle = isBoy ? '#881337' : '#18181b';
+  ctx.beginPath();
+  ctx.roundRect(-42, 34, 84, 95, 26);
+  ctx.fill();
+
+  if (isBoy) {
+    ctx.fillStyle = '#9f1239';
+    ctx.beginPath();
+    ctx.moveTo(-16, 34);
+    ctx.lineTo(0, 52);
+    ctx.lineTo(16, 34);
+    ctx.fill();
+  }
+
